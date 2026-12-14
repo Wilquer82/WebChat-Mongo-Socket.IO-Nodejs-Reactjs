@@ -81,3 +81,19 @@ input:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
 .ghost-field { margin-bottom: 18px; }
 @media (min-width: 700px) { .chat-page { padding: 42px 32px; } .chat-layout { grid-template-columns: 210px minmax(0, 1fr); } .users-panel { min-height: 0; overflow-y: auto; } .conversation { padding: 20px; } }
 @media (max-width: 699px) { .entry-page { padding: 10px 14px; } .entry-panel { min-height: 0; padding: 0; } .toolbar-top { align-items: flex-start; gap: 8px; margin-bottom: 10px; } .language-switch { flex-shrink: 0; } .theme-picker { gap: 5px; } .lang-button, .theme-button { padding: 6px 8px; font-size: 11px; } .eyebrow { margin-bottom: 8px; } h1 { margin-bottom: 10px; } .entry-page h1 { font-size: clamp(2rem, 10vw, 3rem); } .entry-form { gap: 9px; margin-top: 18px; } input { padding: 11px 12px; } .primary-button { padding-block: 11px; } .chat-page { padding: 16px 12px; } .chat-header { flex: none; align-items: center; margin-bottom: 14px; } .chat-layout { grid-template-rows: auto minmax(0, 1fr); } .users-panel { min-height: 0; max-height: 25vh; overflow-y: auto; } .rooms-page { padding: 22px 16px; } .rooms-header { flex: none; margin-bottom: 20px; } .rooms-grid { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 20px; overflow: hidden; } .rooms-grid > section:first-child { min-height: 0; overflow-y: auto; } .create-panel { border-left: 0; border-top: 2px solid var(--coral); padding: 14px; } .chat-header h1 { font-size: 1.7rem; } .header-actions { flex-wrap: wrap; justify-content: flex-end; } .conversation { min-height: 0; } .message-form .primary-button { padding-inline: 13px; } }
+
+/* Estética WhatsApp */
+body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+.messages { background: #efeae2; border-radius: 8px; padding: 12px 8px; }
+.message { border-radius: 8px; box-shadow: 0 1px 1px rgba(11,20,26,.13); padding: 6px 8px 8px; margin-bottom: 4px; max-width: 78%; }
+.message.own { border-radius: 8px; box-shadow: 0 1px 1px rgba(11,20,26,.13); }
+.message strong { color: #008069; }
+.message.own strong { color: #027eb5; }
+.message time { font-family: inherit; font-size: 11px; }
+.message-form input { border-radius: 24px; border: none; background: #ffffff; box-shadow: 0 1px 1px rgba(11,20,26,.13); }
+.message-form .primary-button { border-radius: 24px; background: #00a884; border-color: #00a884; }
+.primary-button { background: #00a884; border-color: #00a884; border-radius: 24px; }
+input { border-radius: 8px; }
+input:focus { box-shadow: 0 0 0 2px #25d366; border-color: #25d366; }
+.users-panel, .conversation { border: none; border-radius: 8px; box-shadow: 0 1px 2px rgba(11,20,26,.12); }
+.user i { background: #25d366; }
