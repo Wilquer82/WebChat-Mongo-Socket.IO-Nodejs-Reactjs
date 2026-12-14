@@ -9,6 +9,26 @@ const base64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const bytes = (value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
 const auth = (token) => ({ headers: { Authorization: `Bearer ${token}` } });
 
+// Link de convite completo: #/entrar/<slug>/<senha-da-sala>
+// O fragmento nunca é enviado ao servidor. Ao ler um convite válido,
+// limpamos o fragmento da barra de endereços na hora (replaceState),
+// para a senha não ficar visível nem no histórico; slug e senha ficam
+// só em memória até a pessoa autenticar e entrar na sala.
+function inviteFromHash() {
+  const match = window.location.hash.match(/^#\/entrar\/([^/]+)\/([^/]+)$/);
+  if (!match) return null;
+  try {
+    const invite = { slug: decodeURIComponent(match[1]), password: decodeURIComponent(match[2]) };
+    if (!invite.slug || !invite.password) return null;
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    return invite;
+  } catch (_error) {
+    return null;
+  }
+}
+
+const initialInvite = inviteFromHash();
+
 const translations = {
   pt: {
     title: 'Converse sem deixar a chave escapar.',
@@ -58,6 +78,10 @@ const translations = {
     firstRoom: 'Crie a primeira sala.',
     genericError: 'Não foi possível autenticar.',
     roomListError: 'Não foi possível carregar as salas.',
+    inviteTitle: 'Convite para a sala',
+    inviteDescription: 'Crie sua conta ou entre para cair direto na sala.',
+    copyInvite: 'Copiar link de convite',
+    inviteCopied: 'Link copiado!',
   },
   en: {
     title: 'Talk without letting the key slip away.',
@@ -107,6 +131,10 @@ const translations = {
     firstRoom: 'Create the first room.',
     genericError: 'Could not authenticate.',
     roomListError: 'Could not load rooms.',
+    inviteTitle: 'Room invite',
+    inviteDescription: 'Create your account or log in to land straight in the room.',
+    copyInvite: 'Copy invite link',
+    inviteCopied: 'Link copied!',
   },
 };
 
@@ -139,7 +167,7 @@ export default function Chat() {
   const [token, setToken] = useState(localStorage.getItem('chat-token') || '');
   const [userId, setUserId] = useState(localStorage.getItem('chat-user-id') || '');
   const [nickName, setNickName] = useState(localStorage.getItem('chat-name') || '');
-  const [accountMode, setAccountMode] = useState('login');
+  const [accountMode, setAccountMode] = useState(initialInvite ? 'register' : 'login');
   const [accountPassword, setAccountPassword] = useState('');
   const [language, setLanguage] = useState('pt');
   const [theme, setTheme] = useState('galactic');
@@ -158,8 +186,12 @@ export default function Chat() {
   const [deletionPassword, setDeletionPassword] = useState('');
   const [deletingRoom, setDeletingRoom] = useState(false);
   const [checkingMembers, setCheckingMembers] = useState(false);
+  const [invite, setInvite] = useState(initialInvite);
+  const [roomSecret, setRoomSecret] = useState('');
+  const [inviteCopied, setInviteCopied] = useState(false);
   const [error, setError] = useState('');
   const keyRef = useRef(null);
+  const inviteAttemptRef = useRef(false);
   const currentTheme = themeOptions[theme] || themeOptions.casual;
   const strings = translations[language] || translations.pt;
   const themeStyle = { '--page': currentTheme.page, '--paper': currentTheme.paper, '--surface': currentTheme.surface, '--message': currentTheme.message, '--ink': currentTheme.ink, '--muted': currentTheme.muted, '--lime': currentTheme.lime, '--coral': currentTheme.coral, '--line': currentTheme.line, '--button-hover': currentTheme.buttonHover };
@@ -224,8 +256,16 @@ export default function Chat() {
     }
   };
 
-  const join = async (selectedRoomItem, secret = password, ghostSecret = ghost) => {
+  const join = async (selectedRoomItem, secret = password, ghostSecret = ghost, fromInvite = false) => {
     setError('');
+    // Convite inválido (senha errada ou sala inexistente): cai no fluxo
+    // manual, com o slug já preenchido, sem tentar de novo sozinho.
+    const inviteFallback = () => {
+      if (!fromInvite) return;
+      setInvite(null);
+      setHiddenRoomSlug(selectedRoomItem.slug);
+      setSelectedRoom({ slug: selectedRoomItem.slug, name: selectedRoomItem.slug });
+    };
     try {
       const verification = (await axios.post(`${apiUrl}/rooms/${selectedRoomItem.slug}/verify`, { password: secret }, auth(token))).data;
       const key = await keyFor(secret, selectedRoomItem.slug);
@@ -233,16 +273,59 @@ export default function Chat() {
 
       socket.connect();
       socket.emit('joinRoom', { room: selectedRoomItem.slug, nickName, userId, token, accessToken: verification.accessToken, ghost: ghostSecret }, async (result) => {
-        if (!result?.ok) return setError(result?.error || 'Entrada recusada.');
+        if (!result?.ok) {
+          inviteFallback();
+          return setError(result?.error || 'Entrada recusada.');
+        }
         keyRef.current = key;
+        setRoomSecret(secret);
+        setInvite(null);
         setRoom({ ...selectedRoomItem, currentName: result.nickName });
         setSelectedRoom(null);
         setPassword('');
         setMessages(await Promise.all(history.map(async (item) => ({ ...item, text: await decrypt(key, item) }))));
       });
     } catch (caught) {
+      inviteFallback();
       setError(caught.response?.data?.error || 'Senha incorreta ou sala indisponível.');
     }
+  };
+
+  // Convite completo: assim que a pessoa autentica (ou já estava logada),
+  // entra direto na sala do link, uma única vez.
+  useEffect(() => {
+    if (!invite || !token || room || inviteAttemptRef.current) return;
+    inviteAttemptRef.current = true;
+    join({ slug: invite.slug, name: invite.slug }, invite.password, '', true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invite, token, room]);
+
+  // Link de convite colado com a página já aberta também funciona.
+  useEffect(() => {
+    const onHashChange = () => {
+      const nextInvite = inviteFromHash();
+      if (!nextInvite) return;
+      inviteAttemptRef.current = false;
+      setInvite(nextInvite);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const copyInvite = async () => {
+    const link = `${window.location.origin}${window.location.pathname}#/entrar/${encodeURIComponent(room.slug)}/${encodeURIComponent(roomSecret)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch (_error) {
+      const helper = document.createElement('textarea');
+      helper.value = link;
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand('copy');
+      helper.remove();
+    }
+    setInviteCopied(true);
+    window.setTimeout(() => setInviteCopied(false), 2500);
   };
 
   const checkRoomMembers = (selectedRoomItem) => {
@@ -283,6 +366,8 @@ export default function Chat() {
     socket.emit('userExit');
     socket.disconnect();
     keyRef.current = null;
+    setRoomSecret('');
+    setInviteCopied(false);
     setRoom(null);
     setMessages([]);
     setUsers([]);
@@ -329,6 +414,7 @@ export default function Chat() {
           <p className="eyebrow">CHATSOCKET / PRIVATE ROOMS</p>
           <h1>{strings.title}</h1>
           <p className="intro">{strings.subtitle}</p>
+          {invite && <p className="intro"><strong>{strings.inviteTitle}: #{invite.slug}</strong><br />{strings.inviteDescription}</p>}
           <form className="entry-form" onSubmit={login}>
             <label>{strings.nickname}<input value={nickName} onChange={(event) => setNickName(event.target.value)} minLength="2" maxLength="30" required /></label>
             <label>{strings.password}<input type="password" value={accountPassword} onChange={(event) => setAccountPassword(event.target.value)} minLength="8" required /></label>
@@ -349,6 +435,7 @@ export default function Chat() {
         <header className="chat-header">
           <div><p className="eyebrow">{strings.protectedRoom}</p><h1>#{room.slug}</h1></div>
           <div className="header-actions">
+            {roomSecret && <button className="quiet-button" onClick={copyInvite}>{inviteCopied ? strings.inviteCopied : strings.copyInvite}</button>}
             {room.ownerId === userId && <><button className="quiet-button" onClick={toggleBlock}>{room.blocked ? strings.unblocked : strings.blocked}</button><button className="danger-button" onClick={() => setDeleteRoomOpen(true)}>{strings.deleteRoom}</button></>}
             <button className="quiet-button" onClick={exit}>{strings.logout}</button>
           </div>
@@ -441,6 +528,7 @@ export default function Chat() {
             <p className="eyebrow">{strings.joinRoom} #{selectedRoom.slug}</p>
             <h2>{strings.enterKey}</h2>
             <input autoFocus type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength="8" placeholder={strings.roomPasswordLabel} required />
+            {error && <p className="error">{error}</p>}
             <button type="button" className="quiet-button member-check-button" onClick={() => checkRoomMembers(selectedRoom)} disabled={checkingMembers}>
               {checkingMembers ? strings.checkingMembers : strings.checkMembers}
             </button>
