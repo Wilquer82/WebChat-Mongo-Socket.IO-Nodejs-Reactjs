@@ -191,7 +191,7 @@ export default function Chat() {
   const [error, setError] = useState('');
   const keyRef = useRef(null);
   const inviteAttemptRef = useRef(false);
-  const currentTheme = themeOptions[theme] || themeOptions.casual;
+  const currentTheme = themeOptions[theme] || themeOptions.claro;
   const strings = translations[language] || translations.pt;
   const themeStyle = { '--page': currentTheme.page, '--paper': currentTheme.paper, '--surface': currentTheme.surface, '--message': currentTheme.message, '--ink': currentTheme.ink, '--muted': currentTheme.muted, '--lime': currentTheme.lime, '--coral': currentTheme.coral, '--line': currentTheme.line, '--button-hover': currentTheme.buttonHover };
 
