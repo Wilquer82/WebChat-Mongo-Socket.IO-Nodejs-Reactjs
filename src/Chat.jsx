@@ -139,10 +139,8 @@ const translations = {
 };
 
 const themeOptions = {
-  whatsapp: { label: 'WhatsApp', page: '#efeae2', paper: '#f0f2f5', surface: '#ffffff', message: '#ffffff', ink: '#111b21', muted: '#667781', lime: '#d9fdd3', coral: '#008069', line: '#e9edef', buttonHover: '#017c66' },
-  casual: { label: 'Casual', page: 'linear-gradient(135deg, #f4f1e9 0%, #e5e8d8 100%)', paper: '#f4f1e9', surface: 'rgba(255,255,255,.55)', message: '#ffffff', ink: '#172321', muted: '#66736d', lime: '#c8f169', coral: '#ff735c', line: '#d6d9cb', buttonHover: '#2c403a' },
-  galactic: { label: 'Galactic Empire', page: 'linear-gradient(135deg, #0b101c 0%, #182943 100%)', paper: '#101623', surface: 'rgba(31,48,75,.86)', message: '#1d2d49', ink: '#eef4ff', muted: '#a6b5d1', lime: '#8dd7ff', coral: '#ff6b6b', line: '#405675', buttonHover: '#263c61' },
-  rebel: { label: 'Rebel Alliance', page: 'linear-gradient(135deg, #f6e9d6 0%, #ead9be 100%)', paper: '#f6e9d6', surface: 'rgba(255,255,255,.5)', message: '#fffaf1', ink: '#231b17', muted: '#7f6a5e', lime: '#f0d067', coral: '#d65a45', line: '#ead9be', buttonHover: '#4c2921' },
+  claro: { label: 'Claro', page: '#efeae2', paper: '#f0f2f5', surface: '#ffffff', message: '#ffffff', ink: '#111b21', muted: '#667781', lime: '#d9fdd3', coral: '#008069', line: '#e9edef', buttonHover: '#017c66' },
+  escuro: { label: 'Escuro', page: '#0b141a', paper: '#111b21', surface: '#1f2c34', message: '#1f2c34', ink: '#e9edef', muted: '#8696a0', lime: '#005c4b', coral: '#00a884', line: '#2a3942', buttonHover: '#017c66' },
 };
 
 async function keyFor(password, room) {
@@ -171,7 +169,7 @@ export default function Chat() {
   const [accountMode, setAccountMode] = useState(initialInvite ? 'register' : 'login');
   const [accountPassword, setAccountPassword] = useState('');
   const [language, setLanguage] = useState('pt');
-  const [theme, setTheme] = useState('whatsapp');
+  const [theme, setTheme] = useState('claro');
   const [room, setRoom] = useState(null);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [hiddenRoomSlug, setHiddenRoomSlug] = useState('');
