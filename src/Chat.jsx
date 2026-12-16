@@ -139,8 +139,8 @@ const translations = {
 };
 
 const themeOptions = {
-  claro: { label: 'Claro', page: '#efeae2', paper: '#f0f2f5', surface: '#ffffff', message: '#ffffff', ink: '#111b21', muted: '#667781', lime: '#d9fdd3', coral: '#008069', line: '#e9edef', buttonHover: '#017c66' },
-  escuro: { label: 'Escuro', page: '#0b141a', paper: '#111b21', surface: '#1f2c34', message: '#1f2c34', ink: '#e9edef', muted: '#8696a0', lime: '#005c4b', coral: '#00a884', line: '#2a3942', buttonHover: '#017c66' },
+  claro: { label: 'Claro', page: '#efeae2', paper: '#f0f2f5', surface: '#ffffff', message: '#ffffff', ink: '#111b21', muted: '#54656f', lime: '#d9fdd3', coral: '#008069', error: '#b3261e', line: '#e9edef', buttonHover: '#017c66' },
+  escuro: { label: 'Escuro', page: '#0b141a', paper: '#111b21', surface: '#1f2c34', message: '#1f2c34', ink: '#e9edef', muted: '#aebac1', lime: '#005c4b', coral: '#00a884', error: '#f2b8b5', line: '#2a3942', buttonHover: '#017c66' },
 };
 
 async function keyFor(password, room) {
@@ -193,7 +193,7 @@ export default function Chat() {
   const inviteAttemptRef = useRef(false);
   const currentTheme = themeOptions[theme] || themeOptions.claro;
   const strings = translations[language] || translations.pt;
-  const themeStyle = { '--page': currentTheme.page, '--paper': currentTheme.paper, '--surface': currentTheme.surface, '--message': currentTheme.message, '--ink': currentTheme.ink, '--muted': currentTheme.muted, '--lime': currentTheme.lime, '--coral': currentTheme.coral, '--line': currentTheme.line, '--button-hover': currentTheme.buttonHover };
+  const themeStyle = { '--page': currentTheme.page, '--paper': currentTheme.paper, '--surface': currentTheme.surface, '--message': currentTheme.message, '--ink': currentTheme.ink, '--muted': currentTheme.muted, '--lime': currentTheme.lime, '--coral': currentTheme.coral, '--line': currentTheme.line, '--button-hover': currentTheme.buttonHover, '--error': currentTheme.error };
 
   const loadRooms = async (currentToken = token) => {
     try {

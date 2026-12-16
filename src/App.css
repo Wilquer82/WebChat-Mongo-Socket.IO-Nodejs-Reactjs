@@ -1,15 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-:root { --page: linear-gradient(135deg, #0b101c 0%, #182943 100%); --ink: #eef4ff; --muted: #a6b5d1; --paper: #101623; --surface: rgba(31,48,75,.86); --message: #1d2d49; --lime: #8dd7ff; --line: #405675; --coral: #ff6b6b; --button-hover: #263c61; }
+:root { --page: #efeae2; --ink: #111b21; --muted: #54656f; --paper: #f0f2f5; --surface: #ffffff; --message: #ffffff; --lime: #d9fdd3; --line: #d1d7db; --coral: #008069; --button-hover: #017c66; --error: #b3261e; }
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; }
 body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font-family: 'Space Grotesk', sans-serif; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 .toolbar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.language-switch { display: inline-flex; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.3); }
+.language-switch { display: inline-flex; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .lang-button, .theme-button { border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); padding: 7px 12px; transition: all .2s ease; }
-.lang-button.active, .theme-button.active { background: var(--ink); color: white; border-color: var(--ink); }
+.lang-button.active, .theme-button.active { background: #008069; color: #ffffff; border-color: #008069; font-weight: 600; }
 .theme-picker { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 0; }
 .entry-page { width: 100%; height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 24px; background: var(--page); }
 .entry-panel { width: min(100%, 500px); padding: 12px 0; }
@@ -25,7 +25,7 @@ input:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
 .primary-button { border: 1px solid var(--ink); border-radius: 4px; padding: 12px 18px; background: var(--ink); color: white; font-weight: 600; transition: transform .2s, background .2s; }
 .primary-button:hover { transform: translate(-2px, -2px); background: var(--button-hover); }
 .account-toggle { margin-top: 14px; }
-.error { color: #b63325; font-size: 13px; line-height: 1.4; }
+.error { color: var(--error); font-weight: 600; font-size: 13px; line-height: 1.4; }
 .chat-page { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 22px 16px; background: var(--page); }
 .chat-header { display: flex; align-items: flex-start; justify-content: space-between; max-width: 1100px; margin: 0 auto 22px; }
 .chat-header h1 { margin: 0; font-size: 2rem; }
@@ -42,7 +42,7 @@ input:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
 .conversation { display: flex; min-height: 0; flex-direction: column; padding: 12px; }
 .messages { flex: 1; overflow-y: auto; padding: 4px; }
 .message { width: fit-content; max-width: 88%; margin: 0 0 12px; padding: 11px 13px; border-radius: 4px 12px 12px 12px; background: var(--message); color: var(--ink); box-shadow: 3px 3px 0 var(--line); }
-.message.own { margin-left: auto; border-radius: 12px 4px 12px 12px; background: var(--lime); color: #172321; box-shadow: 3px 3px 0 var(--line); }
+.message.own { margin-left: auto; border-radius: 12px 4px 12px 12px; background: var(--lime); color: var(--ink); box-shadow: 3px 3px 0 var(--line); }
 .message div { display: flex; align-items: baseline; gap: 10px; }
 .message strong { font-size: 12px; }
 .message time { color: var(--muted); font: 10px 'DM Mono', monospace; }
@@ -84,15 +84,18 @@ input:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
 
 /* Estética WhatsApp */
 body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
-.messages { background: #efeae2; border-radius: 8px; padding: 12px 8px; }
+.messages { background: var(--page); border-radius: 8px; padding: 12px 8px; }
 .message { border-radius: 8px; box-shadow: 0 1px 1px rgba(11,20,26,.13); padding: 6px 8px 8px; margin-bottom: 4px; max-width: 78%; }
 .message.own { border-radius: 8px; box-shadow: 0 1px 1px rgba(11,20,26,.13); }
-.message strong { color: #008069; }
-.message.own strong { color: #027eb5; }
+.message strong { color: var(--coral); }
+.message.own strong { color: var(--ink); }
 .message time { font-family: inherit; font-size: 11px; }
-.message-form input { border-radius: 24px; border: none; background: #ffffff; box-shadow: 0 1px 1px rgba(11,20,26,.13); }
-.message-form .primary-button { border-radius: 24px; background: #00a884; border-color: #00a884; }
-.primary-button { background: #00a884; border-color: #00a884; border-radius: 24px; }
+.message-form input { border-radius: 24px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: 0 1px 1px rgba(11,20,26,.13); }
+.message-form .primary-button { border-radius: 24px; background: #008069; border-color: #008069; color: #ffffff; }
+.primary-button { background: #008069; border-color: #008069; color: #ffffff; border-radius: 24px; }
+.primary-button:hover { background: #017c66; }
+input::placeholder { color: var(--muted); opacity: 1; }
+.entry-page, .chat-page, .rooms-page { color: var(--ink); }
 input { border-radius: 8px; }
 input:focus { box-shadow: 0 0 0 2px #25d366; border-color: #25d366; }
 .users-panel, .conversation { border: none; border-radius: 8px; box-shadow: 0 1px 2px rgba(11,20,26,.12); }
