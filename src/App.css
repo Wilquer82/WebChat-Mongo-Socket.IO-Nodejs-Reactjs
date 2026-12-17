@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-:root { --page: #efeae2; --ink: #111b21; --muted: #54656f; --paper: #f0f2f5; --surface: #ffffff; --message: #ffffff; --lime: #d9fdd3; --line: #d1d7db; --coral: #008069; --button-hover: #017c66; --error: #b3261e; }
+/* Padrão WhatsApp dark em todas as telas; o tema claro só entra se a pessoa escolher. */
+:root { color-scheme: dark; --page: #0b141a; --ink: #e9edef; --muted: #aebac1; --paper: #111b21; --surface: #202c33; --header: #202c33; --input: #2a3942; --message: #202c33; --lime: #005c4b; --line: #2a3942; --coral: #00a884; --accent-text: #25d366; --button: #00a884; --button-text: #111b21; --button-hover: #06cf9c; --error: #f2b8b5; }
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; }
 body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font-family: 'Space Grotesk', sans-serif; }
@@ -9,7 +10,7 @@ button { cursor: pointer; }
 .toolbar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .language-switch { display: inline-flex; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .lang-button, .theme-button { border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); padding: 7px 12px; transition: all .2s ease; }
-.lang-button.active, .theme-button.active { background: #008069; color: #ffffff; border-color: #008069; font-weight: 600; }
+.lang-button.active, .theme-button.active { background: var(--button); color: var(--button-text); border-color: var(--button); font-weight: 600; }
 .theme-picker { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 0; }
 .entry-page { width: 100%; height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 24px; background: var(--page); }
 .entry-panel { width: min(100%, 500px); padding: 12px 0; }
@@ -22,7 +23,7 @@ h1 { margin-bottom: 18px; font-size: clamp(2.6rem, 12vw, 5rem); line-height: .95
 label { display: grid; gap: 7px; color: var(--muted); font: 500 12px 'DM Mono', monospace; }
 input { width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; background: var(--surface); color: var(--ink); outline: none; }
 input:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--lime); }
-.primary-button { border: 1px solid var(--ink); border-radius: 4px; padding: 12px 18px; background: var(--ink); color: white; font-weight: 600; transition: transform .2s, background .2s; }
+.primary-button { border: 1px solid var(--ink); border-radius: 4px; padding: 12px 18px; background: var(--button); color: var(--button-text); font-weight: 600; transition: transform .2s, background .2s; }
 .primary-button:hover { transform: translate(-2px, -2px); background: var(--button-hover); }
 .account-toggle { margin-top: 14px; }
 .error { color: var(--error); font-weight: 600; font-size: 13px; line-height: 1.4; }
@@ -91,8 +92,8 @@ body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
 .message.own strong { color: var(--ink); }
 .message time { font-family: inherit; font-size: 11px; }
 .message-form input { border-radius: 24px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: 0 1px 1px rgba(11,20,26,.13); }
-.message-form .primary-button { border-radius: 24px; background: #008069; border-color: #008069; color: #ffffff; }
-.primary-button { background: #008069; border-color: #008069; color: #ffffff; border-radius: 24px; }
+.message-form .primary-button { border-radius: 24px; background: var(--button); border-color: var(--button); color: var(--button-text); }
+.primary-button { background: var(--button); border-color: var(--button); color: var(--button-text); border-radius: 24px; }
 .primary-button:hover { background: #017c66; }
 input::placeholder { color: var(--muted); opacity: 1; }
 .entry-page, .chat-page, .rooms-page { color: var(--ink); }
@@ -100,3 +101,36 @@ input { border-radius: 8px; }
 input:focus { box-shadow: 0 0 0 2px #25d366; border-color: #25d366; }
 .users-panel, .conversation { border: none; border-radius: 8px; box-shadow: 0 1px 2px rgba(11,20,26,.12); }
 .user i { background: #25d366; }
+
+/* WhatsApp dark em todas as telas: entrada, salas, conversa e modais.
+   Nenhuma cor clara fixa pode vazar de um tema para o outro. */
+html { background: var(--page); }
+::selection { background: var(--lime); color: var(--ink); }
+* { scrollbar-color: var(--line) transparent; }
+.entry-panel { padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 32px rgba(0, 0, 0, .35); }
+.eyebrow { color: var(--accent-text); }
+.lang-button, .theme-button { background: var(--surface); color: var(--ink); }
+.lang-button.active, .theme-button.active { background: var(--button); border-color: var(--button); color: var(--button-text); }
+input { background: var(--input); color: var(--ink); caret-color: var(--accent-text); }
+input:focus { border-color: var(--coral); box-shadow: 0 0 0 1px var(--coral); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 1000px var(--input) inset; caret-color: var(--ink); }
+.primary-button, .message-form .primary-button { background: var(--button); border-color: var(--button); color: var(--button-text); }
+.primary-button:hover, .message-form .primary-button:hover { background: var(--button-hover); }
+.quiet-button { background: var(--surface); color: var(--ink); }
+.quiet-button:hover { border-color: var(--coral); }
+.chat-header, .rooms-header { color: var(--ink); }
+.users-panel, .conversation, .create-panel { background: var(--paper); color: var(--ink); }
+.users-panel h2 span { color: var(--accent-text); }
+.messages { background-color: var(--page); background-image: radial-gradient(rgba(134, 150, 160, .14) 1px, transparent 1px); background-size: 22px 22px; }
+.message { background: var(--message); color: var(--ink); }
+.message.own { background: var(--lime); color: var(--ink); }
+.message strong { color: var(--accent-text); }
+.message.own strong { color: var(--ink); }
+.message time { color: var(--muted); }
+.room-card { background: var(--surface); color: var(--ink); }
+.room-card:hover { border-color: var(--coral); }
+.modal-backdrop { background: rgba(11, 20, 26, .72); }
+.join-modal { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+.members-preview { background: var(--surface); }
+.header-actions { align-items: center; flex-wrap: wrap; }
+@media (max-width: 699px) { .entry-panel { padding: 18px; } }

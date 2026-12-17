@@ -14,6 +14,7 @@ describe('App', () => {
   test('renders language and theme controls', () => {
     render(<App />);
     expect(screen.getAllByRole('button', { name: /PT|EN/i }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByRole('button', { name: /Casual/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Escuro/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Claro/i })).toBeInTheDocument();
   });
 });

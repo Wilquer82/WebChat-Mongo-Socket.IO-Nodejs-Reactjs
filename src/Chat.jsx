@@ -138,10 +138,22 @@ const translations = {
   },
 };
 
+// Design WhatsApp: o modo escuro é o padrão em todas as telas
+// (entrada, salas, conversa e modais). A escolha fica salva no aparelho.
 const themeOptions = {
-  claro: { label: 'Claro', page: '#efeae2', paper: '#f0f2f5', surface: '#ffffff', message: '#ffffff', ink: '#111b21', muted: '#54656f', lime: '#d9fdd3', coral: '#008069', error: '#b3261e', line: '#e9edef', buttonHover: '#017c66' },
-  escuro: { label: 'Escuro', page: '#0b141a', paper: '#111b21', surface: '#1f2c34', message: '#1f2c34', ink: '#e9edef', muted: '#aebac1', lime: '#005c4b', coral: '#00a884', error: '#f2b8b5', line: '#2a3942', buttonHover: '#017c66' },
+  claro: { label: 'Claro', colorScheme: 'light', page: '#efeae2', paper: '#f0f2f5', surface: '#ffffff', header: '#f0f2f5', input: '#ffffff', message: '#ffffff', ink: '#111b21', muted: '#54656f', lime: '#d9fdd3', coral: '#008069', accentText: '#007a63', button: '#008069', buttonText: '#ffffff', error: '#b3261e', line: '#d1d7db', buttonHover: '#017c66' },
+  escuro: { label: 'Escuro', colorScheme: 'dark', page: '#0b141a', paper: '#111b21', surface: '#202c33', header: '#202c33', input: '#2a3942', message: '#202c33', ink: '#e9edef', muted: '#aebac1', lime: '#005c4b', coral: '#00a884', accentText: '#25d366', button: '#00a884', buttonText: '#111b21', error: '#f2b8b5', line: '#2a3942', buttonHover: '#06cf9c' },
 };
+
+function ThemePicker({ theme, setTheme, label }) {
+  return (
+    <div className="theme-picker" aria-label={label}>
+      {Object.entries(themeOptions).map(([id, item]) => (
+        <button key={id} type="button" className={theme === id ? 'theme-button active' : 'theme-button'} aria-pressed={theme === id} onClick={() => setTheme(id)}>{item.label}</button>
+      ))}
+    </div>
+  );
+}
 
 async function keyFor(password, room) {
   const source = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
@@ -169,7 +181,7 @@ export default function Chat() {
   const [accountMode, setAccountMode] = useState(initialInvite ? 'register' : 'login');
   const [accountPassword, setAccountPassword] = useState('');
   const [language, setLanguage] = useState('pt');
-  const [theme, setTheme] = useState('claro');
+  const [theme, setTheme] = useState(() => (themeOptions[localStorage.getItem('chat-theme')] ? localStorage.getItem('chat-theme') : 'escuro'));
   const [room, setRoom] = useState(null);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [hiddenRoomSlug, setHiddenRoomSlug] = useState('');
@@ -191,9 +203,20 @@ export default function Chat() {
   const [error, setError] = useState('');
   const keyRef = useRef(null);
   const inviteAttemptRef = useRef(false);
-  const currentTheme = themeOptions[theme] || themeOptions.claro;
+  const currentTheme = themeOptions[theme] || themeOptions.escuro;
   const strings = translations[language] || translations.pt;
-  const themeStyle = { '--page': currentTheme.page, '--paper': currentTheme.paper, '--surface': currentTheme.surface, '--message': currentTheme.message, '--ink': currentTheme.ink, '--muted': currentTheme.muted, '--lime': currentTheme.lime, '--coral': currentTheme.coral, '--line': currentTheme.line, '--button-hover': currentTheme.buttonHover, '--error': currentTheme.error };
+  const themeStyle = { '--page': currentTheme.page, '--paper': currentTheme.paper, '--surface': currentTheme.surface, '--header': currentTheme.header, '--input': currentTheme.input, '--message': currentTheme.message, '--ink': currentTheme.ink, '--muted': currentTheme.muted, '--lime': currentTheme.lime, '--coral': currentTheme.coral, '--accent-text': currentTheme.accentText, '--button': currentTheme.button, '--button-text': currentTheme.buttonText, '--line': currentTheme.line, '--button-hover': currentTheme.buttonHover, '--error': currentTheme.error, colorScheme: currentTheme.colorScheme };
+
+  // Tema vale para a página inteira, não só para o <main>: fundo do body,
+  // barras de rolagem e controles nativos acompanham o modo escolhido.
+  useEffect(() => {
+    localStorage.setItem('chat-theme', theme);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = currentTheme.colorScheme;
+    document.body.style.background = currentTheme.page;
+    document.body.style.color = currentTheme.ink;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', currentTheme.paper);
+  }, [theme, currentTheme]);
 
   const loadRooms = async (currentToken = token) => {
     try {
@@ -404,11 +427,7 @@ export default function Chat() {
               <button type="button" className={language === 'pt' ? 'lang-button active' : 'lang-button'} onClick={() => setLanguage('pt')}>PT</button>
               <button type="button" className={language === 'en' ? 'lang-button active' : 'lang-button'} onClick={() => setLanguage('en')}>EN</button>
             </div>
-            <div className="theme-picker" aria-label={strings.theme}>
-              {Object.entries(themeOptions).map(([id, item]) => (
-                <button key={id} type="button" className={theme === id ? 'theme-button active' : 'theme-button'} onClick={() => setTheme(id)}>{item.label}</button>
-              ))}
-            </div>
+            <ThemePicker theme={theme} setTheme={setTheme} label={strings.theme} />
           </div>
           <p className="eyebrow">CHATSOCKET / PRIVATE ROOMS</p>
           <h1>{strings.title}</h1>
@@ -434,6 +453,7 @@ export default function Chat() {
         <header className="chat-header">
           <div><p className="eyebrow">{strings.protectedRoom}</p><h1>#{room.slug}</h1></div>
           <div className="header-actions">
+            <ThemePicker theme={theme} setTheme={setTheme} label={strings.theme} />
             {roomSecret && <button className="quiet-button" onClick={copyInvite}>{inviteCopied ? strings.inviteCopied : strings.copyInvite}</button>}
             {room.ownerId === userId && <><button className="quiet-button" onClick={toggleBlock}>{room.blocked ? strings.unblocked : strings.blocked}</button><button className="danger-button" onClick={() => setDeleteRoomOpen(true)}>{strings.deleteRoom}</button></>}
             <button className="quiet-button" onClick={exit}>{strings.logout}</button>
@@ -481,7 +501,10 @@ export default function Chat() {
     <main className="rooms-page" style={themeStyle}>
       <header className="rooms-header">
         <div><p className="eyebrow">CHATSOCKET / {nickName.toUpperCase()}</p><h1>{strings.chooseSpace}</h1></div>
-        <button className="quiet-button" onClick={() => { localStorage.clear(); setToken(''); }}>{strings.logout}</button>
+        <div className="header-actions">
+          <ThemePicker theme={theme} setTheme={setTheme} label={strings.theme} />
+          <button className="quiet-button" onClick={() => { const savedTheme = localStorage.getItem('chat-theme'); localStorage.clear(); if (savedTheme) localStorage.setItem('chat-theme', savedTheme); setToken(''); }}>{strings.logout}</button>
+        </div>
       </header>
       <div className="rooms-grid">
         <section>
